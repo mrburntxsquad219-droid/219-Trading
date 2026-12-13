@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --color-background: #f8fafc;
+    --color-bottomPanel: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-card: #ffffff;
+    --color-fill-blue: #3183ff;
+    --color-fill-blueHover: #4b93ff;
+    --color-fill-blueActive: #2e79eb;
+    --color-fill-red: #ea4c4c;
+    --color-fill-redHover: #f45959;
+    --color-fill-green: #36b34b;
+    --color-fill-greenHover: #41be56;
+    --color-fill-orange: #ec7017;
+    --color-text-default: #0f172a;
+    --color-text-secondary: #64748b;
+  }
+
+  .dark {
+    --color-background: #0f1720;
+    --color-bottomPanel: #151515;
+    --color-border: #2b3543;
+    --color-card: #262f3f;
+    --color-fill-lightBlue: #202933;
+    --color-fill-lightBlueHover: #25303c;
+    --color-fill-blue: #3183ff;
+    --color-fill-blueHover: #4b93ff;
+    --color-fill-blueActive: #2e79eb;
+    --color-fill-red: #ea4c4c;
+    --color-fill-redHover: #f45959;
+    --color-fill-green: #36b34b;
+    --color-fill-greenHover: #41be56;
+    --color-fill-orange: #ec7017;
+    --color-text-default: #ffffff;
+    --color-text-secondary: #8fa2b8;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

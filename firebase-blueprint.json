@@ -1,0 +1,912 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account record containing PII such as email, isolated from public workspace directory.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "lead", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserDirectory": {
+      "title": "UserDirectory",
+      "description": "Non-PII collaborator profile used for task assignment, project ownership, and comment attribution.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "lead", "admin"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last directory update."
+        }
+      },
+      "required": ["uid", "displayName", "role", "updatedAt"]
+    },
+    "UsernameLookup": {
+      "title": "UsernameLookup",
+      "description": "Exact-key username index mapping a unique lowercase username to its owner UID and login email.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "usernameLower": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["username", "usernameLower", "uid", "email", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted workspace administrator grant document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "UserProjectRef": {
+      "title": "UserProjectRef",
+      "description": "Reference to a project in which the user holds membership.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "editor", "viewer"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "userId", "role", "addedAt"]
+    },
+    "DemoAccount": {
+      "title": "DemoAccount",
+      "description": "Simulated paper-trading account balance and currency per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "balance": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "currency", "balance", "updatedAt"]
+    },
+    "DemoTrade": {
+      "title": "DemoTrade",
+      "description": "Simulated demo order or closed trade record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "symbolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "side": {
+          "type": "string",
+          "enum": ["buy", "sell"]
+        },
+        "stake": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "closePrice": {
+          "type": "number"
+        },
+        "pnl": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "takeProfit": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "closeReason": {
+          "type": "string",
+          "enum": ["manual", "stop_loss", "take_profit", "pot_stop_loss", "pot_take_profit"]
+        },
+        "openedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "symbol", "symbolName", "side", "stake", "currency", "entryPrice", "status", "openedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A collaborative project containing tasks, tags, comments, and members.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "ownerId", "ownerName", "createdAt", "updatedAt"]
+    },
+    "ProjectMember": {
+      "title": "ProjectMember",
+      "description": "Membership record authorizing a user within a project.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "editor", "viewer"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["projectId", "userId", "displayName", "role", "addedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A work item belonging to a project and assigned to a project member.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["todo", "in_progress", "in_review", "done", "archived"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigneeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigneeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "status", "projectId", "assigneeId", "assigneeName", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Discussion comment attached to a specific task.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userAvatar": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": ["content", "createdAt", "taskId", "projectId", "userId", "userName"]
+    },
+    "Tag": {
+      "title": "Tag",
+      "description": "Categorization tag defined within a project.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "color": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "color", "projectId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TaskTag": {
+      "title": "TaskTag",
+      "description": "Composite-keyed join record linking a task and a tag within a project.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["taskId", "tagId", "projectId", "createdBy", "createdAt"]
+    },
+    "UserRoomRef": {
+      "title": "UserRoomRef",
+      "description": "User-scoped index of joined co-trade rooms.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "userId", "joinedAt"]
+    },
+    "TradingRoom": {
+      "title": "TradingRoom",
+      "description": "Shared two-player demo trading room holding participants and shared profit pot.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "potBalance": {
+          "type": "number"
+        },
+        "potStopLoss": {
+          "type": "number"
+        },
+        "potTakeProfit": {
+          "type": "number"
+        },
+        "potLimitsEnabled": {
+          "type": "boolean"
+        },
+        "potAutoDepositPercent": {
+          "type": "number"
+        },
+        "potAutoTriggeredReason": {
+          "type": "string",
+          "enum": ["stop_loss", "take_profit"]
+        },
+        "potAutoTriggeredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "potWithdrawRequestedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "potWithdrawRequestedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "potWithdrawAmount": {
+          "type": "number"
+        },
+        "potWithdrawMode": {
+          "type": "string",
+          "enum": ["split_even", "to_requester"]
+        },
+        "potWithdrawApprovals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "potWithdrawRequestedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "memberIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "name", "createdBy", "currency", "potBalance", "memberIds", "createdAt", "updatedAt"]
+    },
+    "RoomMember": {
+      "title": "RoomMember",
+      "description": "Participant wallet, realized profits, and pot contribution tracker inside a trading room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "balance": {
+          "type": "number"
+        },
+        "realizedProfit": {
+          "type": "number"
+        },
+        "totalContributedToPot": {
+          "type": "number"
+        },
+        "activeSymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "userId", "displayName", "currency", "balance", "realizedProfit", "totalContributedToPot", "activeSymbol", "joinedAt", "updatedAt"]
+    },
+    "RoomTrade": {
+      "title": "RoomTrade",
+      "description": "Buy/sell demo order or closed trade visible to all members in a shared trading room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "symbolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "side": {
+          "type": "string",
+          "enum": ["buy", "sell"]
+        },
+        "stake": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "closePrice": {
+          "type": "number"
+        },
+        "pnl": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "takeProfit": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "closeReason": {
+          "type": "string",
+          "enum": ["manual", "stop_loss", "take_profit", "pot_stop_loss", "pot_take_profit"]
+        },
+        "openedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "userId", "userName", "symbol", "symbolName", "side", "stake", "currency", "entryPrice", "status", "openedAt"]
+    },
+    "RoomActivity": {
+      "title": "RoomActivity",
+      "description": "Immutable fund transfer and shared pot contribution event within a trading room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["transfer", "pot_deposit", "pot_split", "pot_limit", "pot_withdraw_request", "pot_withdraw_cancel", "pot_withdraw", "deposit", "withdraw"]
+        },
+        "fromUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromUserName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "toUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toUserName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["profit", "balance", "pot", "auto_sl", "auto_tp", "debit_card", "credit_card", "bitcoin", "spei"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "type", "fromUserId", "fromUserName", "amount", "currency", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user PII document readable only by the user or an admin."
+    },
+    "/users/{userId}/projectRefs/{projectId}": {
+      "schema": { "$ref": "#/entities/UserProjectRef" },
+      "description": "User-scoped index of joined project IDs."
+    },
+    "/users/{userId}/demoAccount/{accountId}": {
+      "schema": { "$ref": "#/entities/DemoAccount" },
+      "description": "User-scoped simulated paper-trading account."
+    },
+    "/users/{userId}/demoTrades/{tradeId}": {
+      "schema": { "$ref": "#/entities/DemoTrade" },
+      "description": "User-scoped simulated demo positions and closed trade history."
+    },
+    "/users/{userId}/roomRefs/{roomId}": {
+      "schema": { "$ref": "#/entities/UserRoomRef" },
+      "description": "User-scoped index of joined co-trade rooms."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectory" },
+      "description": "Non-PII collaborator profile for team attribution."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameLookup" },
+      "description": "Single-document username lookup index for manual username/password login and password reset."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Workspace administrator grants."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Top-level projects owned by a user."
+    },
+    "/projects/{projectId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ProjectMember" },
+      "description": "Project membership roster governing access to all project subcollections."
+    },
+    "/projects/{projectId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Tasks belonging to a project."
+    },
+    "/projects/{projectId}/tasks/{taskId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on a specific task."
+    },
+    "/projects/{projectId}/tags/{tagId}": {
+      "schema": { "$ref": "#/entities/Tag" },
+      "description": "Tags scoped to a project."
+    },
+    "/projects/{projectId}/taskTags/{taskTagId}": {
+      "schema": { "$ref": "#/entities/TaskTag" },
+      "description": "Join records keyed as {taskId}__{tagId} linking tasks and tags."
+    },
+    "/tradingRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/TradingRoom" },
+      "description": "Shared two-player co-trade room and pot balance."
+    },
+    "/tradingRooms/{roomId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/RoomMember" },
+      "description": "Participant wallet, realized profits, and active symbol inside a trading room."
+    },
+    "/tradingRooms/{roomId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/RoomTrade" },
+      "description": "Shared buy/sell positions and closed trades visible to room participants."
+    },
+    "/tradingRooms/{roomId}/activity/{eventId}": {
+      "schema": { "$ref": "#/entities/RoomActivity" },
+      "description": "Immutable fund transfers and shared pot ledger events."
+    }
+  }
+}
